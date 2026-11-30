@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**One line.** `README.md` holds the Immune software manifesto, `PROOF_OF_SECURITY.md` its first tool, `EXAMPLE.md` the hello world, `targets/` and `BOARD.md` the board, `docs/index.html` its web page; the tooling is four agent skills in `.github/skills/`.
+**One line.** `README.md` holds the Immune software manifesto, `PROOF_OF_SECURITY.md` its first tool, `EXAMPLE.md` the hello world, `targets/` and `BOARD.md` the board, drawn at https://immune-software.github.io; the tooling is four agent skills in `.github/skills/`.
 
 ## Rules
 
@@ -11,7 +11,7 @@
 5. **Frontmatter:** `name` (= folder), `description` (what, then "Use when…", ≤ 1024 chars), `metadata.version`; bump the version on change.
 6. **Progressive.** `SKILL.md` ≤ 500 lines; code in `scripts/` (executable) or `assets/`, long tables in `references/`.
 7. **Terse.** Tables over prose, copy-paste-ready commands, plain headers. `README.md` stays short: the principles and the tools. `PROOF_OF_SECURITY.md` stays short: the idea, the board, the invitation. Walkthroughs go to `EXAMPLE.md`, procedures to the skills.
-8. **Generated board.** `BOARD.md` comes from `board.sh`: never edit it by hand. A target enters `targets/` by pull request, after the run-board review. `docs/index.html` draws `BOARD.md` in the browser and drops any row its `ROW` pattern does not match: change both together.
+8. **Generated board.** `BOARD.md` comes from `board.sh`: never edit it by hand. A target enters `targets/` by pull request, after the run-board review. The web page is `index.html` in the `immune-software/immune-software.github.io` repository: it drops any row its `ROW` pattern does not match, so change that pattern whenever `board.sh` changes its table.
 
 ## Check
 
