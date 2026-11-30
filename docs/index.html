@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Break it, keep the bitcoin.">
+<title>Proof of security: break it, keep the bitcoin</title>
+<style>
+  :root { color-scheme: dark; --hot: #f7931a; }
+  body { margin: 0 auto; padding: 3rem 1rem; max-width: 76ch; background: #000; color: #ddd; font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  a { color: inherit; }
+  h1 { margin: 0; color: #fff; font-size: clamp(2rem, 8vw, 3.5rem); line-height: 1; text-transform: uppercase; }
+  .tag { margin: .5rem 0 2.5rem; color: var(--hot); font-size: 1.2rem; }
+  .wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; border: 2px solid #fff; }
+  th { background: #fff; color: #000; font-weight: normal; text-transform: uppercase; text-align: left; }
+  th, td { padding: .5rem .75rem; border-bottom: 1px solid #333; white-space: nowrap; }
+  th:nth-child(2), td:nth-child(2) { text-align: right; }
+  .standing { color: var(--hot); }
+  .claimed { color: #ff3b30; }
+  .unfunded, .note { color: #777; }
+  .cta { display: inline-block; margin-top: 2rem; padding: .75rem 1.25rem; background: var(--hot); color: #000; font-weight: bold; text-decoration: none; text-transform: uppercase; }
+  .cta:hover { background: #fff; }
+</style>
+</head>
+<body>
+<h1>Proof of security</h1>
+<p class="tag">Break it, keep the bitcoin.</p>
+<div class="wrap">
+<table>
+  <thead><tr><th>Target</th><th>Bounty (BTC)</th><th>Status</th><th>Proof</th></tr></thead>
+  <tbody id="rows"><tr><td colspan="4"><a href="https://github.com/immune-software/immune-software/blob/main/BOARD.md">Read the board on GitHub</a></td></tr></tbody>
+</table>
+</div>
+<p id="checked" class="note"></p>
+<a class="cta" href="https://github.com/immune-software/immune-software/blob/main/PROOF_OF_SECURITY.md#list-your-product">List your product</a>
+<p class="note">Seal a bitcoin key with your product, fund it, open one pull request. <a href="https://github.com/immune-software/immune-software/blob/main/PROOF_OF_SECURITY.md">How it works</a></p>
+<script>
+const BOARD = 'https://raw.githubusercontent.com/immune-software/immune-software/main/BOARD.md';
+// the row board.sh prints, field by field; anything else is skipped
+const ROW = /^\| ([a-z0-9-]+) \| ([0-9.e+-]+) \| (unfunded|claimed|standing since [0-9-]{10}) \| \[([a-zA-Z0-9]{26,62})\]\(https:\/\/mempool\.space\/address\/\4\) \|$/;
+fetch(BOARD).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(md => {
+  const rows = document.getElementById('rows');
+  rows.replaceChildren();
+  for (const [, name, btc, status, address] of md.split('\n').map(l => l.match(ROW)).filter(Boolean)) {
+    const tr = rows.insertRow();
+    tr.insertCell().textContent = name;
+    tr.insertCell().textContent = btc;
+    Object.assign(tr.insertCell(), { textContent: status, className: status.split(' ')[0] });
+    tr.insertCell().append(Object.assign(document.createElement('a'), {
+      href: 'https://mempool.space/address/' + address,
+      title: address,
+      textContent: address.slice(0, 6) + '…' + address.slice(-6)
+    }));
+  }
+  if (!rows.rows.length) Object.assign(rows.insertRow().insertCell(), { colSpan: 4, textContent: 'No target yet. Yours could be first.' });
+  const checked = md.match(/^Checked (\d{4}-\d{2}-\d{2}) UTC\.$/m);
+  if (checked) document.getElementById('checked').textContent = 'Checked ' + checked[1] + ' UTC.';
+});
+</script>
+</body>
+</html>
