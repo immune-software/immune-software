@@ -2,58 +2,43 @@
 
 *Break it, keep the bitcoin.*
 
-**TL;DR** A vendor seals the private key of a funded Bitcoin address with its own product and publishes all of it: product, sealed record, sealing software. Whoever opens the record keeps the coins; the untouched balance is public proof that nobody has.
+Seal the key to real bitcoin with your product and ship everything: the product, the sealed key, the software that sealed it. Whoever breaks the seal keeps the coins. Until then, the untouched balance is public proof that nobody has.
+
+Anyone can claim security. This claim carries coins, and tests one [first principle](README.md#first-principles) of Immune software: **keys**, not walls.
 
 | Go to | For |
 |---|---|
-| [The board](BOARD.md) | Every target, its bounty and whether it still stands |
-| [Hello world](EXAMPLE.md) | A target built from two files, from seal to claim |
-| [List your product](#list-your-product) | One pull request puts your product on the board |
+| [The board](https://immune-software.github.io) | Every target, its bounty and whether it still stands |
+| [List your product](#list-your-product) | Three prompts to your agent, one pull request |
+| [Hello world](EXAMPLE.md) | The same by hand, from two files |
 
-## Why
+## How it works
 
-Most software is safe until someone gets in. **Bitcoin is safe with everyone in.**
-
-| | Most software today | Trustless by design |
-|---|---|---|
-| The key | On the server, next to the data | Only with its owner |
-| The defense | A guarded door: passwords, second factors, firewalls | No door: public-key cryptography, multisig |
-| A break-in | Takes everything | Opens nothing |
-
-The second column is easy to promise and hard to prove. A bounty changes that: ship everything, with the key to real coins sealed inside.
-
-Proof of security is one tool of the [Immune software manifesto](README.md): five principles for software that is safe with everyone in. It tests the second: keys, not walls.
-
-## The idea
-
-| Term | Meaning |
-|---|---|
-| Bounty | A Bitcoin private key, sealed as one record by the product under test |
-| Target | One public container image: the product, the sealed record and the software that sealed it |
-| Manifest | A JSON file that names the image and the bounty address |
-| Board | A public git repository of manifests, plus a script that reads every bounty address from the blockchain |
+- **Seal**: your product locks a bitcoin key in a record, under a secret nobody keeps.
+- **Ship**: one public image, the target, holds the product, the record and the software that sealed it.
+- **Fund**: the coins you send to the key's address are the bounty.
+- **List**: one pull request puts the target on the board, which reads every bounty from the blockchain each hour.
+- **Break**: anyone pulls everything; whoever opens the record moves the coins.
 
 ```mermaid
 flowchart LR
-  V([Vendor]) -->|1 seal key, build| I["Image<br/>product + sealed record"]
+  U([Builder]) -->|1 seal, build| I["Image<br/>product + sealed record"]
   I -->|2 push| R[(Public registry)]
-  V -->|3 fund address| B[(Bitcoin)]
-  V -->|4 list manifest| G[Board]
+  U -->|3 fund| B[(Bitcoin)]
+  U -->|4 list| G[Board]
   G -->|read balance| B
-  C([Challenger]) -->|pull everything| R
-  C -.->|move coins, only if broken| B
+  X([Breaker]) -->|pull everything| R
+  X -.->|move coins, only if broken| B
 ```
 
-- There is no claim form and no judge: the key is the payout.
-- The board asks for no trust: anyone can recompute it from the manifests and the blockchain.
-- Source code is a plus, not a must. A closed product ships the same way, as an image.
+No claim form, no judge: the key is the payout.
 
 ## Everything ships
 
 Bitcoin is the model: the whole ledger sits on every disk, and no coin moves without a key that is not there.
 
-- The challenger gets what an insider gets: binary, data, configuration.
-- No hosting, no endpoint, no permission: challengers attack their own copy.
+- The breaker gets what an insider gets: binary, data, configuration. Source code is a plus, not a must.
+- No hosting, no endpoint, no permission: breakers attack their own copy.
 - So the secret cannot live in the box: the build creates a random one, seals the bounty with it and drops it.
 
 | Design | Qualifies |
@@ -64,19 +49,18 @@ Bitcoin is the model: the whole ledger sits on every disk, and no coin moves wit
 
 ## The board
 
-[BOARD.md](BOARD.md) lists every target with its bounty and status. Nobody edits it: a [workflow](.github/workflows/board.yml) rebuilds it each hour from the manifests in [targets/](targets) and the blockchain.
-
-- To attack a target, take its manifest: [one command](EXAMPLE.md#challenger-one-command) pulls everything.
-- To check the board, recompute it from a clone with `jq` and `curl`:
+[immune-software.github.io](https://immune-software.github.io) draws [BOARD.md](BOARD.md). A [workflow](.github/workflows/board.yml) rebuilds it each hour from the blockchain and the manifests in [targets/](targets), one small JSON file per target. Nobody edits it; anyone can recompute it from a clone, with `jq` and `curl`:
 
 ```bash
 bash board.sh
 ```
 
-| Rule | Reason |
+| Rule | Why |
 |---|---|
-| One target is one image digest. A new version is a new target with its own bounty. | The evidence belongs to exact bits |
-| Coins moved means claimed, whoever moved them and however they got in. | The vendor cannot withdraw quietly |
+| One image digest is one target: a new version is a new target with its own bounty | The evidence belongs to exact bits |
+| Coins moved means claimed, whoever moved them and however they got in | The builder cannot withdraw quietly |
+
+To break a target, take its manifest: [one command](EXAMPLE.md#breaker-one-command) pulls everything.
 
 ## What it proves
 
@@ -85,39 +69,32 @@ bash board.sh
 
 | Gap | Next rung |
 |---|---|
-| You take the vendor's word that the record holds the key, and the vendor has no honest exit | Keep the secret offline instead of dropping it. To retire, move the coins and publish it: anyone opens the record and checks |
+| You take the builder's word that the record holds the key, and the builder has no honest exit | Keep the secret offline instead of dropping it. To retire, move the coins and publish it: anyone opens the record and checks |
 | Only secrecy is tested, not forgery | Open: a forged record steals no key, so something must judge it |
 | The winner does not have to explain the break | Accepted: `claimed` is the signal to stop trusting that image |
 
 ## List your product
 
-You seal and fund your own bounty; the board only shows it. The listing is one pull request to this repository that adds your manifest to [targets/](targets).
+**Agents build it, you fund it, Bitcoin keeps score.** The board never touches the coins; it only reads them.
 
-| Question | Answer |
-|---|---|
-| Does my product qualify? | Yes, when only the data owner holds the key: see [Everything ships](#everything-ships). Good fits: file encryption, encrypted databases, backup tools, password vaults, secrets stores |
-| How do I build a target? | By hand: the four vendor steps in the [hello world](EXAMPLE.md#vendor-four-steps). With an agent: the skills below |
-| Is there a recipe? | age, restic and SQLCipher are tested. A new product changes a few lines: [recipes](.github/skills/seal-target/references/recipes.md) |
-| What does the board check before merge? | One manifest, a public image pinned by digest, a funded and unspent address, an audit |
+Clone this repository and open it in VS Code: GitHub Copilot finds the skills in `.github/skills/`.
 
-## Skills to assemble challenges
-
-Agent skills in `.github/skills/`, found automatically in this workspace. Agents prepare and check; humans fund, publish and merge.
-
-```mermaid
-flowchart LR
-  S[seal-target] --> A[audit-target] --> L[list-target] --> B[run-board]
-  B -.->|review a listing| A
+```bash
+git clone https://github.com/immune-software/immune-software && code immune-software
 ```
 
-| Skill | Job |
-|---|---|
-| [seal-target](.github/skills/seal-target/SKILL.md) | Build a target from a recipe: silent seal, control round trip, address |
-| [audit-target](.github/skills/audit-target/SKILL.md) | Scan layers, config and build history for the bounty key without running the image |
-| [list-target](.github/skills/list-target/SKILL.md) | Publish, check anonymous pull and funding, write the manifest, prepare the pull request |
-| [run-board](.github/skills/run-board/SKILL.md) | Review listing pull requests; create a board in another repository |
+| Say | Your agent | You |
+|---|---|---|
+| `Seal restic as a bounty target` | [seal-target](.github/skills/seal-target/SKILL.md): builds the image, proves on a throwaway key that the seal opens, prints only the address | Nothing: no key ever shows, to you or the agent |
+| `Audit the target` | [audit-target](.github/skills/audit-target/SKILL.md): takes every layer apart without running the image, hunting for the key | Read the verdict and the sealing script |
+| `List the target` | [list-target](.github/skills/list-target/SKILL.md): checks that anyone can pull the image and the address is funded, writes the manifest | Push, make public, fund, open the pull request |
 
-In other workspaces, link them as personal skills. Run from the root of this repository:
+- Fits any product where only the data owner holds the key: file encryption, encrypted databases, backups, password vaults, secrets stores.
+- Tested [recipes](.github/skills/seal-target/references/recipes.md): age, restic, SQLCipher. A new product changes a few lines.
+- Your pull request gets the [run-board](.github/skills/run-board/SKILL.md) review: one manifest, a public image by digest, a funded and unspent address, an audit. A human merges. The same skill starts a board of your own.
+- By hand: the [hello world](EXAMPLE.md#builder-four-steps), in four steps.
+
+In other workspaces, link the four skills as personal skills. Run from the root of this repository:
 
 ```bash
 ls -d .github/skills/*/ && mkdir -p ~/.copilot/skills && for s in .github/skills/*/; do ln -sfn "$PWD/${s%/}" ~/.copilot/skills/"$(basename "$s")"; done
@@ -128,9 +105,9 @@ ls -d .github/skills/*/ && mkdir -p ~/.copilot/skills && for s in .github/skills
 | | Bug bounty program | Proof of security |
 |---|---|---|
 | What the attacker gets | An endpoint | Everything an insider has |
-| Who pays out | The vendor, after triage | Nobody |
+| Who pays out | The program, after triage | Nobody |
 | Rules | A legal scope document | None needed: nothing live is attacked |
-| Public evidence | What the vendor chooses to disclose | An address anyone can check |
+| Public evidence | What the program chooses to disclose | An address anyone can check |
 | The claim | "We run a bounty program" | "1 BTC, unclaimed since 2026-11-25" |
 
 **Precedent.** In 2013 Peter Todd set up a [Bitcoin bounty](https://bitcointalk.org/index.php?topic=293382.0) that only a SHA-1 collision could unlock. It stood 1,259 days and [paid itself out](https://mempool.space/address/37k7toV1Nv4DfmQbmZ8KuZDQCYK9x5KpzP) on 2017-02-23, the day the first collision was published: 2.49 BTC. Gregory Maxwell in that thread: "How sure do you want to be? Insert coins."

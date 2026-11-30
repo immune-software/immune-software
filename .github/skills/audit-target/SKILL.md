@@ -2,7 +2,7 @@
 name: audit-target
 description: "Audit a proof-of-security target image before it is funded or listed: take every layer, the config, the build history and the rest of the saved archive apart without running the image; look for the bounty key in WIF or hex form; check /bounty/address against the claimed address; list other key material for a hand check; print the sealing script for review. Use when asked to audit, review, scan or verify a target, a bounty image or a board listing, after seal-target and before funding, or when a manifest claims an address. Reports where a key sits, never the key."
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Audit a target
@@ -24,8 +24,8 @@ flowchart LR
 |---|---|---|
 | 1 | The scan never runs the image: `docker save`, then a clean Python container reads the archive. | A target is untrusted code. |
 | 2 | Report locations, never key material. | A found bounty key is money; logs are public. |
-| 3 | A LEAK retires the key: never fund it; if funded, the vendor moves the coins out. | Anyone may already hold a copy. |
-| 4 | PASS does not prove the record holds the key. | Nobody can open it, by design. The evidence is `seal.sh` and the vendor's control. |
+| 3 | A LEAK retires the key: never fund it; if funded, the builder moves the coins out. | Anyone may already hold a copy. |
+| 4 | PASS does not prove the record holds the key. | Nobody can open it, by design. The evidence is `seal.sh` and the builder's control. |
 
 ## Run
 

@@ -2,7 +2,7 @@
 name: seal-target
 description: "Build a proof-of-security target: one container image that holds a product, a Bitcoin bounty key sealed by that product under a secret nobody keeps, and the software that sealed it. Qualifies the product, applies a tested recipe (age, restic, SQLCipher), builds with a silent seal, proves the recipe with a control round trip and prints only the bounty address. Use when asked to seal, build or package a bounty, target or challenge, to turn a product into a target, to add a product recipe, or to rebuild a fresh bounty. Never sees, prints or stores a private key; never funds or publishes."
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Seal a target
@@ -25,7 +25,7 @@ flowchart LR
 | 3 | The seal prints nothing. | Build logs and build records are often public. |
 | 4 | Release builds use `--no-cache` and a base image pinned by digest. | A cached build reuses an old seal; a tag moves. |
 | 5 | Humans fund and publish. The agent never sees, asks for or moves a key. | The key is money. |
-| 6 | One tool, one record: no service, no daemon. | The challenger attacks a file, not a server. |
+| 6 | One tool, one record: no service, no daemon. | The breaker attacks a file, not a server. |
 
 ## Qualify the product
 

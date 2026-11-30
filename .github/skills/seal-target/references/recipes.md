@@ -42,7 +42,7 @@ Post-quantum: add `-pq` to the first `age-keygen` in both files. The record beco
 ```
 
 - `--no-cache` keeps restic's cache out of the image.
-- Challenger: `docker run --rm IMAGE > repo.tar && tar -xf repo.tar`.
+- Breaker: `docker run --rm IMAGE > repo.tar && tar -xf repo.tar`.
 
 ## SQLCipher
 

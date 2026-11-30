@@ -12,7 +12,7 @@ command -v docker jq
 OWNER=real-immune-software   # ghcr.io namespace: your GitHub user
 ```
 
-## Vendor: four steps
+## Builder: four steps
 
 **1. Seal and package.** The build creates the bounty key, seals it and keeps only the sealed record.
 
@@ -44,7 +44,7 @@ echo "fund $ADDRESS"
 **expect:** `fund` and an address that starts with `1`.
 
 - The Bitcoin key is in the clear only inside a pipe during the build. No image layer holds it.
-- The age private key that opens the record went to `/dev/null`: nobody holds it, the vendor included.
+- The age private key that opens the record went to `/dev/null`: nobody holds it, the builder included.
 - A scan of the image finds sample keys in the `bit` test suite and the `age-keygen` help text. None opens the record.
 - `--no-cache` matters: a cached build reuses an earlier seal, key included, even one made in another folder.
 - For real money, pin the base image by digest and build on a machine you trust.
@@ -141,7 +141,7 @@ jobs:
 >
 > Checked 2026-11-25 UTC.
 
-## Challenger: one command
+## Breaker: one command
 
 Take a manifest from the board; here it is `hello-age.json`.
 
@@ -158,7 +158,7 @@ docker run --rm "$(jq -r .image hello-age.json)" > bounty.age
 
 | Gap in the hello world | Next rung |
 |---|---|
-| Nothing checks the image before funding | The [skills](PROOF_OF_SECURITY.md#skills-to-assemble-challenges): pinned base image, control round trip, layer scan |
+| Nothing checks the image before funding | The [skills](PROOF_OF_SECURITY.md#list-your-product): pinned base image, control round trip, layer scan |
 | The seal is X25519, which is not post-quantum | Use `age-keygen -pq` in `seal.sh`: the record becomes `mlkem768x25519` |
 | A file is not a system of record | Seal a store: the SQLCipher and restic [recipes](.github/skills/seal-target/references/recipes.md) |
 
