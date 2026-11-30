@@ -11,6 +11,7 @@ Anyone can claim security. This claim carries coins, and tests one [first princi
 | [The board](https://immune-software.github.io) | Every target, its bounty and whether it still stands |
 | [List your product](#list-your-product) | Three prompts to your agent, one pull request |
 | [Hello world](EXAMPLE.md) | The same by hand, from two files |
+| [Weak hello world](WEAK.md) | The same with a passphrase: how the break works |
 
 ## How it works
 
@@ -60,7 +61,7 @@ bash board.sh
 | One image digest is one target: a new version is a new target with its own bounty | The evidence belongs to exact bits |
 | Coins moved means claimed, whoever moved them and however they got in | The builder cannot withdraw quietly |
 
-To break a target, take its manifest: [one command](EXAMPLE.md#breaker-one-command) pulls everything.
+To break a target, take its manifest: [one command](EXAMPLE.md#breaker-one-command) pulls everything. A target whose seal is a passphrase: [how the break works](WEAK.md#breaker-one-file-one-crack).
 
 ## What it proves
 
@@ -90,7 +91,7 @@ git clone https://github.com/immune-software/immune-software && code immune-soft
 | `List the target` | [list-target](.github/skills/list-target/SKILL.md): checks that anyone can pull the image and the address is funded, writes the manifest | Push, make public, fund, open the pull request |
 
 - Fits any product where only the data owner holds the key: file encryption, encrypted databases, backups, password vaults, secrets stores.
-- Tested [recipes](.github/skills/seal-target/references/recipes.md): age, restic, SQLCipher. A new product changes a few lines.
+- Tested [recipes](.github/skills/seal-target/references/recipes.md): age, restic, GPG, SQLCipher. A new product changes a few lines.
 - Your pull request gets the [run-board](.github/skills/run-board/SKILL.md) review: one manifest, a public image by digest, a funded and unspent address, an audit. A human merges. The same skill starts a board of your own.
 - By hand: the [hello world](EXAMPLE.md#builder-four-steps), in four steps.
 

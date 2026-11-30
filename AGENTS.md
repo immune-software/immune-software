@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**One line.** `README.md` holds the Immune software manifesto, `PROOF_OF_SECURITY.md` its first tool, `EXAMPLE.md` the hello world, `targets/` and `BOARD.md` the board, drawn at https://immune-software.github.io; the tooling is four agent skills in `.github/skills/`.
+**One line.** `README.md` holds the Immune software manifesto, `PROOF_OF_SECURITY.md` its first tool, `EXAMPLE.md` the hello world, `WEAK.md` the weak hello world, `targets/` and `BOARD.md` the board, drawn at https://immune-software.github.io; the tooling is four agent skills in `.github/skills/`.
 
 ## Rules
 
@@ -32,5 +32,5 @@ for p in seal-target/assets/seal.sh seal-target/assets/Dockerfile run-board/scri
 done
 cmp -s .github/skills/run-board/scripts/board.sh board.sh || echo "FAIL board.sh differs from the skill"
 cmp -s .github/skills/run-board/assets/board.yml .github/workflows/board.yml || echo "FAIL board.yml differs from the skill"
-grep -oE '\]\([^)#:]+[)#]' README.md PROOF_OF_SECURITY.md EXAMPLE.md | while IFS=: read -r f l; do l=${l#*(}; [ -e "${l%?}" ] || echo "FAIL dead link in $f: ${l%?}"; done
+grep -oE '\]\([^)#:]+\)' README.md PROOF_OF_SECURITY.md EXAMPLE.md WEAK.md | while IFS=: read -r f l; do l=${l#*(}; l=${l%)}; [ -e "$l" ] || echo "FAIL dead link in $f: $l"; done
 ```
