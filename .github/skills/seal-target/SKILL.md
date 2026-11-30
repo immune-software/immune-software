@@ -1,8 +1,8 @@
 ---
 name: seal-target
-description: "Build a proof-of-security target: one container image that holds a product, a Bitcoin bounty key sealed by that product under a secret nobody keeps, and the software that sealed it. Qualifies the product, applies a tested recipe (age, restic, SQLCipher), builds with a silent seal, proves the recipe with a control round trip and prints only the bounty address. Use when asked to seal, build or package a bounty, target or challenge, to turn a product into a target, to add a product recipe, or to rebuild a fresh bounty. Never sees, prints or stores a private key; never funds or publishes."
+description: "Build a proof-of-security target: one container image that holds a product, a Bitcoin bounty key sealed by that product under a secret nobody keeps, and the software that sealed it. Qualifies the product, applies a tested recipe (age, restic, GPG, SQLCipher), builds with a silent seal, proves the recipe with a control round trip and prints only the bounty address. Use when asked to seal, build or package a bounty, target or challenge, to turn a product into a target, to add a product recipe, or to rebuild a fresh bounty. Never sees, prints or stores a private key; never funds or publishes."
 metadata:
-  version: "1.0.3"
+  version: "1.1.0"
 ---
 
 # Seal a target

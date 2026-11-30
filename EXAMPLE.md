@@ -59,22 +59,30 @@ docker push ghcr.io/$OWNER/hello-age
 ```
 
 - `docker login` asks for a GitHub token with the `write:packages` scope.
-- Make the package public: GitHub > Packages > hello-age > Package settings > Change visibility.
+- Make the package public: `https://github.com/users/$OWNER/packages/container/hello-age/settings` > Danger Zone > Change visibility.
 
 **3. Fund.** Send the bounty to `$ADDRESS` from any wallet.
 
-**4. List it.** Write the manifest and open a pull request that adds it to `targets/` in the board repository.
+**4. List it.** Run from the root of your clone of the board repository (a fork, if you are not its owner). Works in a fresh shell.
 
 ```bash
-cat > hello-age.json <<EOF
+OWNER=real-immune-software NAME=hello-age   # your ghcr.io namespace, your target
+IMAGE="ghcr.io/$OWNER/$NAME@$(DOCKER_CONFIG=$(mktemp -d) docker buildx imagetools inspect ghcr.io/$OWNER/$NAME --format '{{.Manifest.Digest}}')"
+cat > targets/$NAME.json <<EOF
 {
-  "image": "$(docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/$OWNER/hello-age)",
-  "address": "$ADDRESS",
-  "listed": "$(date +%F)"
+  "image": "$IMAGE",
+  "address": "$(docker run --rm "$IMAGE" cat /bounty/address)",
+  "listed": "$(date -u +%F)"
 }
 EOF
+cat targets/$NAME.json
+bash board.sh | grep -F "| $NAME |"
 ```
 
+**expect:** `image` ends in `@sha256:` and 64 hex digits; one board row for `$NAME`.
+
+- **if `failed to fetch anonymous token`:** the package is still private.
+- Then open the pull request: `git switch -c list-$NAME && git add targets/$NAME.json && git commit -m "list $NAME" && git push -u origin list-$NAME`, and follow the link `git push` prints.
 - The manifest holds only what the blockchain cannot prove.
 - Optional field: `source`, a link to the code.
 
@@ -143,10 +151,10 @@ jobs:
 
 ## Breaker: one command
 
-Take a manifest from the board; here it is `hello-age.json`.
+Take a manifest from the board; here it is `targets/hello-age.json`.
 
 ```bash
-docker run --rm "$(jq -r .image hello-age.json)" > bounty.age
+docker run --rm "$(jq -r .image targets/hello-age.json)" > bounty.age
 ```
 
 - `bounty.age` is the sealed record. The tool and `seal.sh` are in the same image: `docker save` it and take it apart.

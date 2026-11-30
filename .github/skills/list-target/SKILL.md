@@ -2,7 +2,7 @@
 name: list-target
 description: "List a sealed proof-of-security target on a board: push the audited image, confirm anyone can pull it, read its registry digest, confirm the bounty address is funded, write the manifest, check the board row and prepare the pull request. Use when asked to publish, list or submit a target or bounty, to check its funding, to write a target manifest, or to open a board pull request. Push, package visibility, funding and the pull request stay human steps."
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # List a target
@@ -39,7 +39,7 @@ ADDRESS=$(docker run --rm "$NAME" cat /bounty/address)
 docker tag "$NAME" "ghcr.io/$OWNER/$NAME" && docker push "ghcr.io/$OWNER/$NAME"
 ```
 
-**2. Make it public** (human): GitHub > Packages > `NAME` > Package settings > Change visibility > Public.
+**2. Make it public** (human): `https://github.com/users/OWNER/packages/container/NAME/settings` (an organization: `orgs/OWNER`) > Danger Zone > Change visibility > Public.
 
 **3. Digest, read without credentials.**
 
