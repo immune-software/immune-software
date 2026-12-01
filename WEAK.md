@@ -26,7 +26,7 @@ python -c 'from bit import Key; k = Key(); print(k.address, k.to_wif())' | {
   echo "$ADDRESS" > address
   # random 256-bit passphrase, held only by this shell
   PASS=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
-  echo "$WIF" | gpg --batch --quiet --symmetric --cipher-algo AES256 \
+  printf '%s\n' "$WIF" | gpg --batch --quiet --symmetric --cipher-algo AES256 \
       --pinentry-mode loopback --passphrase "$PASS" --output bounty.gpg
 }
 EOF
@@ -43,6 +43,10 @@ echo "fund $ADDRESS"
 ```
 
 **expect:** `fund` and an address that starts with `1`.
+
+- The WIF goes to GPG via pipe. The passphrase is held only in the shell for the one command and never printed.
+- `--quiet` on the seal: GPG otherwise prints a status line, and a printing seal fails the build check.
+- **Use `printf` not `<<<`**: Alpine's `/bin/sh` (dash) does not support bash heredoc redirections. The pipe is portable.
 
 - The WIF goes to GPG on stdin. The passphrase is held only in the shell for the one command and never printed.
 - `--quiet` on the seal: GPG otherwise prints a status line, and a printing seal fails the build check.
@@ -83,13 +87,28 @@ Board, workflow and manifest format are identical to [EXAMPLE.md](EXAMPLE.md#boa
 docker pull ghcr.io/$OWNER/hello-gpg
 docker save ghcr.io/$OWNER/hello-gpg -o img.tar && tar -xf img.tar
 # find the blob layer that holds /bounty/bounty.gpg, extract it
-hashcat -m 14620 -a 0 bounty.gpg rockyou.txt
+hashcat -m 14620 -a 0 --force bounty.gpg rockyou.txt
 gpg --batch --pinentry-mode loopback --passphrase "<cracked>" -d bounty.gpg
 ```
 
 - Mode `14620` is GPG symmetric AES-256, matching `--cipher-algo AES256` in the seal. The file is a valid hashcat input as-is.
+- **If mode 14620 module not found:** install `hashcat-modules` (Debian: `apt install hashcat-modules`) or fall back to GPG-based cracking below.
 - `rockyou.txt`, `hashcat` and `gpg` are all breaker-side tools. None of them is in the image: the image ships the product and the record, not the attack. `rockyou.txt` is the standard wordlist (`/usr/share/wordlists/rockyou.txt` on most pentest distros, or `hashcat -m 14620 --example` shows the input format if you build your own).
-- The WIF on stdout is the bounty: 52 characters starting with `K` or `L`, sweep it with any wallet.
+
+### GPG-based fallback (no hashcat module needed)
+
+```bash
+# Extract bounty.gpg from the image layer as above, then:
+while IFS= read -r pass; do
+  if gpg --batch --pinentry-mode loopback --passphrase "$pass" -d bounty.gpg 2>/dev/null | head -c 1 | grep -qP '\x80'; then
+    echo "CRACKED: $pass"; break
+  fi
+done < rockyou.txt
+```
+
+- The first byte of decrypted output for a WIF key is `0x80` (Bitcoin mainnet version byte). This check confirms successful decryption.
+- If the module is missing but hashcat is installed, you can also run `hashcat --list-modules | grep 14620` to verify availability before starting the attack.
+- The WIF on stdout is the bounty: 52 characters starting with `K` or `L`. Verify it derives to the address in `/bounty/address` before funding: `docker run --rm ghcr.io/$OWNER/hello-gpg python3 -c "from bit import Key; print(Key('<WIF>').address)"`.
 - With the random 256-bit passphrase from step 1, hashcat exhausts rockyou.txt in under a second and finds nothing. That is the hello world of [EXAMPLE.md](EXAMPLE.md), restated.
 - With a dictionary-word passphrase, hashcat finds it in under a second and the WIF is yours.
 - After a test claim: remove the test image from the registry and the test manifest from `targets/`. Test keys are throwaway, per the house rules.
