@@ -83,11 +83,25 @@ Board, workflow and manifest format are identical to [EXAMPLE.md](EXAMPLE.md#boa
 
 ## Breaker: one file, one crack
 
+**Prerequisites (Ubuntu):** `apt install hashcat gpg` — rockyou.txt comes from the `rockyou-tools` package when available; if not, download it:
+
+```bash
+curl -sL https://github.com/brannondorsey/naive-hashcat/releases/download/data/rockyou.txt.gz | gunzip > /usr/share/wordlists/rockyou.txt
+```
+
+```bash
+curl -sL https://github.com/brannondorsey/naive-hashcat/releases/download/data/rockyou.txt.gz | gunzip > /usr/share/wordlists/rockyou.txt
+```:
+
+```bash
+curl -sL https://github.com/brannondorsey/naive-hashcat/releases/download/data/rockyou.txt.gz | gunzip > /usr/share/wordlists/rockyou.txt
+```
+
 ```bash
 docker pull ghcr.io/$OWNER/hello-gpg
 docker save ghcr.io/$OWNER/hello-gpg -o img.tar && tar -xf img.tar
 # find the blob layer that holds /bounty/bounty.gpg, extract it
-hashcat -m 14620 -a 0 --force bounty.gpg rockyou.txt
+hashcat -m 14620 -a 0 --force bounty.gpg /usr/share/wordlists/rockyou.txt
 gpg --batch --pinentry-mode loopback --passphrase "<cracked>" -d bounty.gpg
 ```
 
