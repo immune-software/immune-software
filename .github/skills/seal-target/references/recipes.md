@@ -90,7 +90,7 @@ Symmetric only: the record is opened with a passphrase, not a key.
 - `--quiet` on the seal: GPG otherwise prints a status line and the silent-seal check counts it.
 - `--pinentry-mode loopback` keeps the passphrase in the argument of one command, never in a prompt or a file.
 - The S2K stretch is weak by design: a passphrase shorter than 256 bits is a guessing game, not a cipher problem.
-- Breaker: crack the passphrase, then decrypt. `hashcat -m 14620 -a 0 bounty.gpg wordlist`, then `gpg --batch --pinentry-mode loopback --passphrase "<cracked>" -d bounty.gpg`.
+- Breaker: loop the passphrase over a wordlist: `gpg --batch --pinentry-mode loopback --passphrase "$pass" -d bounty.gpg` until the output is a WIF.
 
 ## 
 ## A new product
