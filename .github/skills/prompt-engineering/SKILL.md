@@ -80,13 +80,13 @@ For tasks that consistently trigger refusals (key generation, passphrase creatio
 
 | Model | Size | Quality | Speed |
 |---|---|---|---|
-| Mistral 7B Instruct | 14GB | Good for code | Fast |
-| OpenHermes 2.5 | 14GB | Good for code | Fast |
-| Phi-3 mini | 4GB | Adequate | Very fast |
+| Qwen3.6 35B | ~21GB | Best for code | Moderate |
+| Qwen3 27B | ~17GB | Excellent for code | Moderate |
 
 ```bash
 # Ollama (if installed)
-ollama run mistral "Write a Dockerfile that copies seal.sh into a python:3.13-alpine image"
+ollama run qwen3.6:35b "Write a Dockerfile that copies seal.sh into a python:3.13-alpine image"
+ollama run qwen3:27b "Debug this GPG build error..."
 
 # Or use the CLI tools directly without any LLM
 ./seal.sh /path/to/product
